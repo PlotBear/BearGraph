@@ -1,0 +1,12 @@
+node_modules/
+dist/
+site/
+docs/audit/
+*.tgz
+.env*
+test-results/
+.playwright/
+.local/
+demo/public/NOTICE.txt
+
+demo/public/beargraph-v1.schema.json

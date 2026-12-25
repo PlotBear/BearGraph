@@ -1,0 +1,405 @@
+{
+  "format": "beargraph",
+  "schemaVersion": 1,
+  "id": "flowchart",
+  "page": {
+    "width": 584,
+    "height": 356
+  },
+  "metadata": {
+    "diagramType": "flowchart"
+  },
+  "libraries": {
+    "basic": {
+      "package": "basic",
+      "version": "1"
+    }
+  },
+  "theme": {
+    "tokens": {},
+    "text": {
+      "fontSizePt": 12
+    }
+  },
+  "components": [
+    {
+      "id": "n0",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "flowchart.node",
+      "semanticKind": "node",
+      "placement": {
+        "parentId": null,
+        "order": 0,
+        "mode": "free"
+      },
+      "bounds": {
+        "x": 28,
+        "y": 108,
+        "width": 144,
+        "height": 64
+      },
+      "data": {
+        "label": "Draft"
+      },
+      "layout": {},
+      "style": {},
+      "ports": [
+        {
+          "id": "left",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "left",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "right",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "right",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "bottom",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "bottom",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "top",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "top",
+            "offset": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "n1",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "flowchart.node",
+      "semanticKind": "node",
+      "placement": {
+        "parentId": null,
+        "order": 1,
+        "mode": "free"
+      },
+      "bounds": {
+        "x": 220,
+        "y": 108,
+        "width": 144,
+        "height": 64
+      },
+      "data": {
+        "label": "Review"
+      },
+      "layout": {},
+      "style": {},
+      "ports": [
+        {
+          "id": "left",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "left",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "right",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "right",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "bottom",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "bottom",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "top",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "top",
+            "offset": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "flowchart.node",
+      "semanticKind": "node",
+      "placement": {
+        "parentId": null,
+        "order": 2,
+        "mode": "free"
+      },
+      "bounds": {
+        "x": 412,
+        "y": 108,
+        "width": 144,
+        "height": 64
+      },
+      "data": {
+        "label": "Publish"
+      },
+      "layout": {},
+      "style": {},
+      "ports": [
+        {
+          "id": "left",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "left",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "right",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "right",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "bottom",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "bottom",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "top",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "top",
+            "offset": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "flowchart.node",
+      "semanticKind": "node",
+      "placement": {
+        "parentId": null,
+        "order": 3,
+        "mode": "free"
+      },
+      "bounds": {
+        "x": 220,
+        "y": 238,
+        "width": 144,
+        "height": 64
+      },
+      "data": {
+        "label": "Revise"
+      },
+      "layout": {},
+      "style": {},
+      "ports": [
+        {
+          "id": "left",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "left",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "right",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "right",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "bottom",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "bottom",
+            "offset": 0.5
+          }
+        },
+        {
+          "id": "top",
+          "bind": {
+            "scope": "component"
+          },
+          "position": {
+            "side": "top",
+            "offset": 0.5
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e1",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "connection.flow",
+      "semanticKind": "edge",
+      "ownerId": null,
+      "source": {
+        "componentId": "n0",
+        "portId": "right"
+      },
+      "target": {
+        "componentId": "n1",
+        "portId": "left"
+      },
+      "data": {},
+      "route": {
+        "mode": "straight"
+      },
+      "style": {
+        "endMarker": "arrow"
+      }
+    },
+    {
+      "id": "e2",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "connection.flow",
+      "semanticKind": "edge",
+      "ownerId": null,
+      "source": {
+        "componentId": "n1",
+        "portId": "right"
+      },
+      "target": {
+        "componentId": "n2",
+        "portId": "left"
+      },
+      "data": {},
+      "route": {
+        "mode": "straight"
+      },
+      "style": {
+        "endMarker": "arrow"
+      }
+    },
+    {
+      "id": "e3",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "flowchart",
+      "kind": "connection.flow",
+      "semanticKind": "edge",
+      "ownerId": null,
+      "source": {
+        "componentId": "n1",
+        "portId": "bottom"
+      },
+      "target": {
+        "componentId": "n3",
+        "portId": "top"
+      },
+      "data": {},
+      "route": {
+        "mode": "straight"
+      },
+      "style": {
+        "endMarker": "arrow"
+      }
+    }
+  ],
+  "assets": [],
+  "geometry": {
+    "paths": {
+      "e1": {
+        "points": [
+          {
+            "x": 172,
+            "y": 140
+          },
+          {
+            "x": 220,
+            "y": 140
+          }
+        ]
+      },
+      "e2": {
+        "points": [
+          {
+            "x": 364,
+            "y": 140
+          },
+          {
+            "x": 412,
+            "y": 140
+          }
+        ]
+      },
+      "e3": {
+        "points": [
+          {
+            "x": 292,
+            "y": 172
+          },
+          {
+            "x": 292,
+            "y": 238
+          }
+        ]
+      }
+    }
+  }
+}

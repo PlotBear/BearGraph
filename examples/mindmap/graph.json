@@ -1,0 +1,85 @@
+{
+  "format": "beargraph",
+  "schemaVersion": 1,
+  "id": "mindmap",
+  "page": {
+    "width": 584,
+    "height": 356
+  },
+  "metadata": {
+    "diagramType": "mindmap"
+  },
+  "libraries": {
+    "basic": {
+      "package": "basic",
+      "version": "1"
+    }
+  },
+  "theme": {
+    "tokens": {},
+    "text": {
+      "fontSizePt": 12
+    }
+  },
+  "components": [
+    {
+      "id": "n0",
+      "version": 1,
+      "libraryRef": "basic",
+      "semanticFamily": "mindmap",
+      "kind": "mermaid.mindmap",
+      "semanticKind": "mindmap",
+      "placement": {
+        "parentId": null,
+        "order": 0,
+        "mode": "free"
+      },
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 584,
+        "height": 356
+      },
+      "data": {
+        "objects": [
+          {
+            "id": "o0",
+            "type": "root",
+            "label": "Research",
+            "shape": "circle",
+            "order": 0
+          },
+          {
+            "id": "o1",
+            "type": "branch",
+            "label": "Observe",
+            "parentId": "o0",
+            "shape": "default",
+            "order": 1
+          },
+          {
+            "id": "o2",
+            "type": "branch",
+            "label": "Interview",
+            "parentId": "o0",
+            "shape": "default",
+            "order": 2
+          },
+          {
+            "id": "o3",
+            "type": "branch",
+            "label": "Measure",
+            "parentId": "o0",
+            "shape": "default",
+            "order": 3
+          }
+        ]
+      },
+      "layout": {},
+      "style": {},
+      "ports": []
+    }
+  ],
+  "connections": [],
+  "assets": []
+}
