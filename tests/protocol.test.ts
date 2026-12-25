@@ -52,8 +52,8 @@ test("registered families, schema constraints and writing", () => {
   expect(rows).toEqual([...families].sort());
   expect(MERMAID_EXPORT_FAMILIES).toHaveLength(33);
 });
-test("legacy conversion, setters, constraints and atomicity", () => {
-  const original = new GraphDocument({ ...mind, format: "graphjson" });
+test("setters, constraints and atomicity", () => {
+  const original = new GraphDocument(mind);
   expect(() => original.set("/format", "graphjson")).toThrow();
   expect(original.get("/format")).toBe("beargraph");
   expect(
@@ -180,13 +180,18 @@ test("default Mermaid export ignores the display palette", () => {
   );
 });
 
-test("strict readers reject legacy and future formats while SDK migration preserves the source", () => {
+test("strict readers reject legacy and future formats without mutating input", () => {
   const legacy = { ...mind, format: "graphjson" };
   const before = structuredClone(legacy);
   expect(validateBearGraph(legacy).valid).toBe(false);
-  expect(
-    JSON.parse(GraphDocument.parse(JSON.stringify(legacy)).serialize()),
-  ).toEqual(mind);
+  expect(GraphValidator.validate(legacy).valid).toBe(false);
+  expect(() => GraphValidator.read(legacy)).toThrow();
+  expect(() => new GraphDocument(legacy)).toThrow();
+  expect(() => GraphDocument.parse(JSON.stringify(legacy))).toThrow();
+  expect(() => GraphDocument.parse("flowchart LR")).toThrow();
+  expect(GraphValidator.validate({
+    ...mind, metadata: { ...mind.metadata, inputs: [{ format: "graphjson" }] },
+  }).valid).toBe(false);
   expect(legacy).toEqual(before);
   for (const schemaVersion of [0, 2, "1", undefined]) {
     for (const doc of [legacy, mind]) {

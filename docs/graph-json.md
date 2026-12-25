@@ -1,6 +1,6 @@
 # BearGraph protocol
 
-The canonical `format` is `beargraph` and `schemaVersion` is `1`. `GraphDocument.parse` accepts legacy `graphjson` v1 input and normalizes its format before validation. Saving writes BearGraph. Migrate a copy first. Documents that violate the current field rules need repair. The strict schema and `validateBearGraph` require the canonical format.
+The canonical `format` is `beargraph` and `schemaVersion` is `1`. `GraphDocument.parse` rejects any other format or version without rewriting the input.
 
 Mermaid is an export format only. The SDK, examples and playground accept no Mermaid source. The current pre-release schema uses structured `metadata.mermaidConfig.value` export options and `metadata.c4View` for C4. Earlier preview files with parser provenance need to be saved again by their host.
 
@@ -8,9 +8,9 @@ Mermaid is an export format only. The SDK, examples and playground accept no Mer
 
 `schemaVersion` identifies the persisted document structure and its interpretation. SDK releases, renderer protocol versions, component revisions and theme versions have separate numbering.
 
-Within v1, a new optional field must preserve existing behavior when omitted. New readers must accept existing valid v1 documents. Older readers may reject an unknown field in a closed object. Writers targeting those readers should omit the field or agree on a supported SDK version first. Open extension records still follow their declared value types.
+After the first stable release, a new optional field must preserve existing behavior when omitted. New readers must accept existing valid v1 documents. Older readers may reject an unknown field in a closed object. Writers targeting those readers should omit the field or agree on a supported SDK version first. Open extension records still follow their declared value types.
 
-Removing or renaming a field, changing its meaning, adding a required field, narrowing an accepted range or removing an enum choice requires a new schema version and a documented migration. Readers must reject unsupported versions and preserve the original input for recovery. Changing the legacy format marker alone cannot repair incompatible data.
+After stabilization, removing or renaming a field, changing its meaning, adding a required field, narrowing an accepted range or removing an enum choice requires a new schema version and a documented migration. Readers must reject unsupported versions and preserve the original input for recovery.
 
 ## Document structure
 

@@ -4,7 +4,7 @@ Mermaid is an output format only. Keep parsing, importing and conversion from Me
 
 An open-source toolkit for structured diagrams.
 
-Define, validate and render structured diagrams with a unified graph model. BearGraph reads BearGraph v1 and legacy Graph JSON v1 and draws the geometry stored in each document. Mermaid is output only. For live updates the host supplies geometry. PlotBear is the editor that provides layout and editing interactions. BearGraph includes no automatic layout, editor or Mermaid importer.
+Define, validate and render structured diagrams with a unified graph model. BearGraph reads BearGraph v1 only and draws the geometry stored in each document. Mermaid is output only. For live updates the host supplies geometry. PlotBear is the editor that provides layout and editing interactions. BearGraph includes no automatic layout, editor or Mermaid importer.
 
 [Open BearGraph Playground](https://plotbear.github.io/BearGraph/) · [Browse examples](https://plotbear.github.io/BearGraph/#examples) · [Read the docs](https://plotbear.github.io/BearGraph/#docs)
 
@@ -49,7 +49,7 @@ const doc = new GraphDocument(graph)
 console.log(GraphRenderer.svg(doc.toJSON()))
 ```
 
-The SDK includes immutable document operations, JSON Pointer setters, nine themes, a managed canvas and Mermaid emission for 33 component families. The protocol uses `format: "beargraph"`. GraphDocument normalizes the legacy `graphjson` format on read.
+The SDK includes immutable document operations, JSON Pointer setters, nine themes, a managed canvas and Mermaid emission for 33 component families. The protocol uses `format: "beargraph"`. Readers reject other format names.
 
 The gallery includes a two-sided mindmap drawn from objects and explicit routes, plus 34 precomputed vector scenes. For live integrations supply updated geometry on edits or use `createBearGraphRenderer` with a host layout provider. Automated layout and editor interactions remain outside the package.
 

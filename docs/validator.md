@@ -4,7 +4,7 @@
 
 Use `GraphValidator.validate(input)` for a parsed SDK document. It returns `valid` and `issues`. Every issue includes a machine-readable `code`, a field `path` and a human-readable `message`. Check the path before highlighting a field. A missing required property can point to a location that does not yet exist.
 
-`GraphValidator.read(input)` returns the normalized value or throws `GraphError` with the same issues. Use `GraphDocument.parse(text)` for JSON text. These SDK entry points accept the old v1 format name and check the migrated document. Setters validate the completed document before committing it.
+`GraphValidator.read(input)` returns the validated input or throws `GraphError` with the same issues. Use `GraphDocument.parse(text)` for JSON text. All readers require BearGraph v1. Setters validate the completed document before committing it.
 
 ## Schema and references
 

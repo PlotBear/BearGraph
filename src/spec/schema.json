@@ -841,10 +841,7 @@
       ],
       "properties": {
         "format": {
-          "enum": [
-            "beargraph",
-            "graphjson"
-          ]
+          "const": "beargraph"
         },
         "version": {
           "$ref": "#/$defs/optionalText"

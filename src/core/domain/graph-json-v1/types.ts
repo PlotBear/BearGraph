@@ -97,7 +97,7 @@ export interface PageV1 {
 }
 
 export interface GraphInputSourceV1 {
-  readonly format: "beargraph" | "graphjson";
+  readonly format: "beargraph";
   readonly version?: string;
   readonly family?: MermaidFamilyId;
   readonly entrypoint?: string;

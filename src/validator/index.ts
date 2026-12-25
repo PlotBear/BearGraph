@@ -32,7 +32,6 @@ export function fail(code: string, path: string, message: string): never {
 }
 export class GraphValidator {
   static validate(input: unknown) {
-    input = migrateGraph(input);
     const check = validateSchema;
     const issues: Issue[] = [];
     if (!check(input)) {
@@ -141,20 +140,6 @@ export class GraphValidator {
   static read(input: unknown): Graph {
     const result = this.validate(input);
     if (!result.valid) throw new GraphError(result.issues);
-    return migrateGraph(input) as Graph;
+    return input as Graph;
   }
-}
-
-function migrateGraph(input: unknown) {
-  if (
-    input &&
-    typeof input === "object" &&
-    !Array.isArray(input) &&
-    "format" in input &&
-    input.format === "graphjson" &&
-    "schemaVersion" in input &&
-    input.schemaVersion === 1
-  )
-    return { ...input, format: "beargraph" };
-  return input;
 }

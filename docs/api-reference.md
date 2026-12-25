@@ -104,7 +104,7 @@ createBearGraphRenderer(options: GraphJsonRendererOptions): Promise<GraphJsonRen
 renderToSvg(graph: BearGraphV1, options: RenderToSvgOptions): Promise<string>
 ```
 
-`validateBearGraph` uses the built-in component registry unless overridden. It accepts canonical BearGraph documents. A successful result exposes `value`. Issues use `jsonPointer`. `GraphDocument` handles legacy format migration first. For structured component data keep the original library references intact.
+`validateBearGraph` uses the built-in component registry unless overridden. It accepts canonical BearGraph documents. A successful result exposes `value`. Issues use `jsonPointer`. `GraphDocument` requires the same format. For structured component data keep the original library references intact.
 
 ```js
 import { validateBearGraph, bearGraphToMermaid } from '@plotbear-labs/beargraph'
@@ -194,7 +194,7 @@ GraphValidator.read(input: unknown): Graph
 type Issue = { code: string; path: string; message: string }
 ```
 
-Use `validate` to report issues without throwing. Schema failure stops the reference pass. A valid result covers the v1 schema and checked references. Documents using the core library also undergo registered semantic checks. Geometry and export support are checked separately. `read` returns the canonical input by reference or a migrated legacy value on success and throws `GraphError` otherwise.
+Use `validate` to report issues without throwing. Schema failure stops the reference pass. A valid result covers the v1 schema and checked references. Documents using the core library also undergo registered semantic checks. Geometry and export support are checked separately. `read` returns the canonical input by reference on success and throws `GraphError` otherwise.
 
 ```js
 import { GraphValidator } from '@plotbear-labs/beargraph'
