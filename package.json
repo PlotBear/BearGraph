@@ -1,6 +1,6 @@
 {
   "name": "@plotbear-labs/beargraph",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
@@ -31,7 +31,7 @@
     "NOTICE.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node scripts/compile-validator.mjs",
     "test": "vitest run",
     "dev": "node scripts/site-notice.mjs && vite demo",
     "site": "npm run build && node scripts/site-notice.mjs && vite build demo --base=./ --outDir ../site --emptyOutDir",
@@ -49,6 +49,7 @@
   "devDependencies": {
     "@playwright/test": "^1.58.0",
     "@types/node": "22.20.8",
+    "esbuild": "0.28.0",
     "prettier": "^3.7.0",
     "typescript": "5.9.3",
     "vite": "^8.2.2",

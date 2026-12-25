@@ -109,7 +109,7 @@ if (typeof document !== 'undefined') {
     "--resolveJsonModule",
     "app.mts",
   );
-  run("app.mjs");
+  run("--disallow-code-generation-from-strings", "app.mjs");
   const result = await build({
     root,
     configFile: false,
