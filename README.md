@@ -10,15 +10,19 @@ Define, validate and render structured diagrams with a unified graph model. Bear
 
 [Family support matrix](docs/renderer.md#support-matrix) · [Document and geometry](docs/architecture.md#data-flow) · [Protocol version policy](docs/graph-json.md#version-policy)
 
-## Review build
+## Install
 
-The package name is `@plotbear-labs/beargraph`. Registry publication is paused. After release the install command will be `npm install @plotbear-labs/beargraph`.
+```bash
+npm install @plotbear-labs/beargraph
+```
+
+This release is an alpha. Use ESM imports.
 
 [Canvas lifecycle and properties](docs/api-reference.md) · [Schema](src/spec/schema.json) · [35 English examples](examples/gallery)
 
 ## Run the preview
 
-Use Node 22.22+ and npm. The package is a local alpha pending review before npm publication.
+Use Node 22.22+ and npm.
 
 ```sh
 npm ci

@@ -1,7 +1,8 @@
-name: Verify and publish Playground
+name: Verify BearGraph, deploy Pages and publish npm
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,6 +24,24 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run check:package
       - run: npm run e2e
+      - name: Check release tag and pack BearGraph
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: |
+          test "$(node -p "require('./package.json').name")" = "@plotbear-labs/beargraph"
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Publish public npm package
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPMTOKEN }}
+        run: |
+          test -n "$NODE_AUTH_TOKEN" || { echo "::error::Missing npm publishing secret"; exit 1; }
+          npm publish "$RUNNER_TEMP"/plotbear-labs-beargraph-*.tgz --access public --tag latest --ignore-scripts
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

@@ -1,6 +1,12 @@
 # Getting started
 
-BearGraph is available for review from source. The npm package is unpublished. The playground runs locally in your browser and requires no account.
+BearGraph is an alpha ESM package. The playground runs locally in your browser and requires no account.
+
+## Install
+
+```bash
+npm install @plotbear-labs/beargraph
+```
 
 ## Build locally
 
@@ -51,11 +57,3 @@ writeFileSync('diagram.svg', GraphRenderer.svg(graph))
 ## Use a local package
 
 Run `npm pack` after building. In another project run `npm install` with the path to the resulting `.tgz` file. Copy any example JSON separately. The gallery is excluded from the library package.
-
-## Planned registry install
-
-The following command is reserved for the future release. It will not install this preview today.
-
-```bash
-npm install @plotbear-labs/beargraph
-```

@@ -7,3 +7,8 @@ Keep the v1 schema stable. Propose protocol changes in an issue before implement
 ## Playground releases
 
 Push to main to publish the Playground automatically. GitHub Actions runs the checks and browser tests before deploying the verified site/ artifact to GitHub Pages. Pull requests only run verification. To redeploy, run the workflow manually on main.
+
+
+## Publish to npm
+
+After reviewing a version change on main, push a Git tag matching `v<package.json version>`. GitHub Actions checks the package name and tag, runs the test suite and publishes the public tarball with the `latest` dist-tag. The first alpha uses `latest` to support the documented install command. Only the publish step reads the repository secret `NPM_TOKEN`. Branch pushes and manual Pages deployments skip npm publication.

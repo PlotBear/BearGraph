@@ -1,7 +1,8 @@
 {
   "name": "@plotbear-labs/beargraph",
   "version": "0.1.0-alpha.0",
-  "private": true,
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "homepage": "https://plotbear.github.io/BearGraph/",
   "description": "An open-source toolkit for structured diagrams.",
   "type": "module",
   "sideEffects": false,
