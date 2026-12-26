@@ -13,6 +13,7 @@ export function validateBearGraph(
   return validateGraphJsonV1(input, { registry, ...options });
 }
 import { validateSchema } from "../core/domain/graph-json-v1/schema-validator.js";
+import { schemaErrorPointer } from "../core/domain/graph-json-v1/validation.js";
 import { type Graph } from "../spec/index.js";
 export interface Issue {
   code: string;
@@ -38,11 +39,7 @@ export class GraphValidator {
       for (const e of check.errors ?? [])
         issues.push({
           code: "SCHEMA",
-          path:
-            e.instancePath +
-              (e.keyword === "required"
-                ? "/" + e.params.missingProperty
-                : "") || "/",
+          path: schemaErrorPointer(e),
           message: e.message ?? "Invalid field",
         });
       return { valid: false, issues };

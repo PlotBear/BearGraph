@@ -22,6 +22,24 @@ import basic from "../examples/flowchart/graph.json";
 import mind from "../examples/gallery/mindmap-official.json";
 import pie from "../examples/gallery/pie-official.json";
 import snapshot from "./fixtures/pie.json";
+test("validation APIs agree on missing and unexpected field pointers", () => {
+  const missing = structuredClone(pie);
+  Reflect.deleteProperty(missing.page, "width");
+  const cases = [
+    [missing, "/page/width"],
+    [{ ...pie, source: "unsupported" }, "/source"],
+    [{ ...pie, page: { ...pie.page, "a/b~c": 1 } }, "/page/a~1b~0c"],
+    [{ ...pie, components: [{ ...pie.components[0], extra: true }] }, "/components/0/extra"],
+  ] as const;
+  for (const [input, path] of cases) {
+    const sdk = GraphValidator.validate(input);
+    const domain = validateBearGraph(input);
+    expect(sdk.valid).toBe(false);
+    expect(domain.valid).toBe(false);
+    expect(sdk.issues.map(issue => issue.path)).toContain(path);
+    expect(domain.issues.map(issue => issue.jsonPointer)).toContain(path);
+  }
+});
 test("registered families, schema constraints and writing", () => {
   const families = new Set();
   expect(Object.keys(expectedMermaid).sort()).toEqual(

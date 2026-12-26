@@ -87,7 +87,7 @@ function pointerToken(value: string): string {
   return value.replaceAll("~", "~0").replaceAll("/", "~1");
 }
 
-function schemaErrorPointer(error: {
+export function schemaErrorPointer(error: {
   instancePath: string;
   keyword: string;
   params: Record<string, unknown>;
