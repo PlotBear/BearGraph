@@ -1,6 +1,19 @@
 import { test, expect } from "vitest";
 import { GraphRenderer as R } from "../src";
 import flow from "../examples/flowchart/graph.json";
+import workflow from "../examples/gallery/editor-workflow.json";
+test("direct geometry supports workflow groups, cylinders and classic arrows", () => {
+  const boxes = Object.fromEntries(workflow.components.map(n => [n.id, n.bounds]));
+  const paths = Object.fromEntries(workflow.connections.map(e => [e.id, {
+    points: [{ x: 10, y: 20 }, { x: 50, y: 20 }], label: { x: 30, y: 20 },
+  }]));
+  const svg = R.svg(workflow, { boxes, paths });
+  expect(svg).toContain("Storage");
+  expect(svg).toContain("Orders DB");
+  expect(svg).toContain("token");
+  expect(svg).toContain("M50 20l-10 -5");
+  expect(svg.match(/ A[\d.]+ [\d.]+ 0 0/g)).toHaveLength(6);
+});
 const geom = flow.geometry;
 test("paint", () => {
   const g = structuredClone(flow);

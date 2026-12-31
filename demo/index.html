@@ -3,7 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BearGraph Playground</title>
+    <title>BearGraph | Open Diagram Protocol &amp; TypeScript Playground</title>
+    <meta name="description" content="Explore 35 BearGraph examples, render diagrams with Canvas, SVG or LeaferJS, and export SVG, PNG or Mermaid with the open-source TypeScript SDK." />
+    <link rel="canonical" href="https://plotbear.github.io/BearGraph/" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="./beargraph.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BearGraph" />
+    <meta property="og:title" content="BearGraph | Open Diagram Protocol &amp; TypeScript Playground" />
+    <meta property="og:url" content="https://plotbear.github.io/BearGraph/" />
+    <meta property="og:description" content="Try 35 diagrams, compare three renderers and draw a sunset with 11,520 components." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "BearGraph",
+            "url": "https://plotbear.github.io/BearGraph/"
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "BearGraph",
+            "description": "Open diagram protocol and TypeScript SDK for Canvas, SVG and LeaferJS.",
+            "url": "https://plotbear.github.io/BearGraph/",
+            "image": "https://plotbear.github.io/BearGraph/beargraph.svg",
+            "codeRepository": "https://github.com/PlotBear/BearGraph",
+            "programmingLanguage": "TypeScript",
+            "license": "https://github.com/PlotBear/BearGraph/blob/main/LICENSE"
+          }
+        ]
+      }
+    </script>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -29,8 +59,10 @@
             </g></svg
           >BearGraph</a
         >
-        <a href="#playground">Playground</a><a href="#examples">Examples</a
+        <a href="#playground">Playground</a><a href="#performance">Performance</a>
+        <a href="#examples">Examples</a
         ><a href="#docs">Docs</a><a href="#api-reference">API</a
+        ><a href="https://plotbear.com/">PlotBear ↗</a
         ><a class="git" href="https://github.com/PlotBear/BearGraph"
           >GitHub ↗</a
         >
@@ -41,10 +73,11 @@
         <div>
           <small>BEARGRAPH &nbsp; / &nbsp; V1</small>
           <h1>BearGraph</h1>
-          <h2>An open-source toolkit for structured diagrams.</h2>
+          <h2>An open diagram protocol and TypeScript SDK.</h2>
           <p>
-            BearGraph draws the shapes and routes stored in your document.
-            Export SVG, PNG or Mermaid.
+            Render the shapes and paths in a BearGraph document with Canvas,
+            SVG or LeaferJS. Export SVG, PNG or Mermaid. The open-source SDK
+            grew out of <a class="plotbear" href="https://plotbear.com/">PlotBear</a>.
           </p>
           <p>
             <a class="primary" href="#playground">Open playground →</a>
@@ -66,11 +99,11 @@
             <strong>Graph document</strong>Components, labels and connections
           </li>
           <li>
-            <strong>Layout provider</strong>Your application or the PlotBear
-            editor
+            <strong>Layout provider</strong>Your application or the
+            <a class="plotbear" href="https://plotbear.com/">PlotBear</a> editor
           </li>
           <li><strong>Drawing data</strong>Stored in the document</li>
-          <li><strong>Renderer</strong>BearGraph → SVG or Canvas</li>
+          <li><strong>Renderer</strong>BearGraph → SVG, Canvas or LeaferJS</li>
         </ol>
         <a class="link" href="#renderer-support-matrix"
           >Check support for 33 families →</a
@@ -109,13 +142,17 @@
           </article>
           <article class="result">
             <div class="tools">
-              <button id="svg">SVG</button><button id="canvas">Canvas</button
-              ><button id="out" aria-label="Zoom out">−</button
+              <div role="tablist" aria-label="Rendering engine">
+                <button role="tab" aria-controls="stage" id="svg">SVG</button>
+                <button role="tab" aria-controls="stage" id="canvas">Canvas</button>
+                <button role="tab" aria-controls="stage" id="leafer">LeaferJS</button>
+              </div>
+              <button id="out" aria-label="Zoom out">−</button
               ><output id="scale"></output
               ><button id="in" aria-label="Zoom in">+</button
               ><button id="fit">Fit</button><button id="expand">Expand</button>
             </div>
-            <div class="grid" id="stage"></div>
+            <div class="grid" id="stage" role="tabpanel"></div>
             <div class="tools downloads">
               Download <button id="saveSVG">SVG ↓</button
               ><button id="savePNG">PNG ↓</button
@@ -125,9 +162,29 @@
           </article>
         </div>
       </section>
+      <section id="performance" aria-labelledby="performance-title">
+        <div class="bench-heading">
+          <div>
+            <small>PERFORMANCE &nbsp; / &nbsp; LEAFERJS</small>
+            <h2 id="performance-title">11,520 shapes, one sunset</h2>
+          </div>
+          <button id="run-benchmark" type="button">Run benchmark</button>
+        </div>
+        <figure>
+          <div id="landscape" role="img" aria-label="A mosaic of the sun setting over a mountain lake framed by pine trees"></div>
+          <figcaption>
+            <span>Alpine glow &nbsp; / &nbsp; 160 × 72 tiles</span>
+            <output id="timing" aria-live="polite">Ready</output>
+          </figcaption>
+        </figure>
+        <p class="slogan">BearGraph goes beyond diagrams. One protocol, endless possibilities.</p>
+        <p class="muted">Each tile is a BearGraph component drawn as a LeaferJS path.
+          Time includes validation and drawing on this device, plus engine loading on first use.
+          Scene generation is excluded.</p>
+      </section>
       <section id="examples">
         <small>EXAMPLES</small>
-        <h2>Explore 35 English examples</h2>
+        <h2>Explore 35 examples</h2>
         <p>
           Inspect each BearGraph document and its rendering code. Mindmap uses
           node styles and paths. The other 34 gallery examples use precomputed
@@ -153,7 +210,7 @@
     <footer>
       <a href="./NOTICE.txt">Licenses</a> · BearGraph &nbsp; / &nbsp; TypeScript
       · ESM · BearGraph v1 ·
-      <a href="https://plotbear.com">plotbear.com</a> (coming soon)
+      <a class="plotbear" href="https://plotbear.com/">Learn more about PlotBear ↗</a>
     </footer>
     <script type="module" src="./main.ts"></script>
   </body>

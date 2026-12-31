@@ -90,9 +90,9 @@ if (typeof document !== 'undefined') {
   const surface = createCanvas(options)
   await surface.load(graph, geometry)
   await surface.setTheme('forest')
-  if (!document.querySelector('svg') || !surface.svg().includes('Hello BearGraph')) throw Error('SVG')
-  await surface.redraw({ backend:'canvas' })
   if (!document.querySelector('canvas') || (await surface.png()).type !== 'image/png') throw Error('Canvas')
+  await surface.redraw({ backend:'svg' })
+  if (!document.querySelector('svg') || !surface.svg().includes('Hello BearGraph')) throw Error('SVG')
   await surface.dispose()
   if (surface.state !== 'disposed') throw Error('Disposal')
   document.title = 'BearGraph passed'

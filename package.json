@@ -1,12 +1,12 @@
 {
   "name": "@plotbear-labs/beargraph",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "homepage": "https://plotbear.github.io/BearGraph/",
-  "description": "An open-source toolkit for structured diagrams.",
+  "description": "Open diagram protocol and TypeScript SDK for Canvas, SVG and LeaferJS rendering, with SVG, PNG and Mermaid export.",
   "type": "module",
   "sideEffects": false,
   "license": "MIT",
@@ -34,6 +34,7 @@
     "build": "tsc && node scripts/compile-validator.mjs",
     "test": "vitest run",
     "dev": "node scripts/site-notice.mjs && vite demo",
+    "dev:parallel": "node scripts/site-notice.mjs && vite demo --host 127.0.0.1 --mode parallel --bypass-lock --strictPort",
     "site": "npm run build && node scripts/site-notice.mjs && vite build demo --base=./ --outDir ../site --emptyOutDir",
     "e2e": "playwright test",
     "check": "tsc --noEmit && tsc -p demo/tsconfig.json --noEmit && tsc -p tests",
@@ -46,10 +47,17 @@
     "khroma": "2.1.0",
     "roughjs": "4.6.6"
   },
+  "peerDependencies": {
+    "leafer-ui": "^2.3.4"
+  },
+  "peerDependenciesMeta": {
+    "leafer-ui": { "optional": true }
+  },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
     "@types/node": "22.20.8",
     "esbuild": "0.28.0",
+    "leafer-ui": "2.3.4",
     "prettier": "^3.7.0",
     "typescript": "5.9.3",
     "vite": "^8.2.2",

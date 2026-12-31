@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-alpha.3
+
+- Browser change: `createCanvas()` now defaults to Canvas 2D. Pass `backend: "svg"` to keep the previous DOM behavior.
+- Add optional LeaferJS rendering for direct geometry and a playground benchmark with 11,520 components.
+- Refresh nine gallery documents across seven diagram families with final connector paths and matching vector scenes. No layout engine or Mermaid importer is included.
+- Preserve schema error pointers when reporting validation failures.
+
 ## 0.1.0-alpha.2
 
 - Precompile the npm schema validators so hosts can disable dynamic code generation. No protocol changes.

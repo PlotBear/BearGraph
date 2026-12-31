@@ -21,7 +21,7 @@ npm test
 npm run dev
 ```
 
-Open the address printed by Vite. Select Mindmap, use Expand to inspect the entire tree, then switch between SVG and Canvas.
+The playground opens in Canvas 2D, the default for `createCanvas()`. Use Expand to inspect the entire tree or switch to SVG or LeaferJS. Open Performance to render a landscape built from 11,520 individual BearGraph components with LeaferJS.
 
 ## From a document to SVG
 

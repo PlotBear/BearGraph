@@ -16,7 +16,7 @@ canvas.subscribe(listener: (event: CanvasEvent) => void): () => void
 canvas.dispose(): Promise<void>
 ```
 
-Use an empty HTMLElement as `container`. The optional `backend` is `svg` by default or `canvas` for Canvas 2D. `DrawOptions` can override `backend` and `viewport`. Call `await canvas.load(graph)` to use embedded geometry. To override it, pass final geometry or a provider `(doc, signal) => Geometry | Promise<Geometry>`. When geometry depends on the document, recompute it for each edit and respect the abort signal.
+Use an empty HTMLElement as `container`. The default backend is `canvas` (Canvas 2D). Set `backend: "svg"` for SVG elements in the DOM or `backend: "leafer"` for LeaferJS. `DrawOptions` can override `backend` and `viewport`. Call `await canvas.load(graph)` to use embedded geometry. To override it, pass final geometry or a provider `(doc, signal) => Geometry | Promise<Geometry>`. When geometry depends on the document, recompute it for each edit and respect the abort signal.
 
 The canvas starts `idle`. A load enters `rendering`. A successful commit moves to `ready`, updates `revision` and exposes the current immutable `document`. A failed render rejects, enters `error` and retains the last committed surface. Invalid edits can throw before rendering. A superseded load resolves to `cancelled`. Await each dependent mutation in order. `subscribe` returns an unsubscribe function. `dispose` is idempotent, aborts pending work, releases the mounted surface and ends in `disposed`. Each instance needs its own container.
 
@@ -33,7 +33,7 @@ const canvas = createCanvas({
 await canvas.load(sample)
 await canvas.setTheme('ocean')
 await canvas.set('/components/0/data/objects/12/label', 'Apps')
-await canvas.redraw({ backend: 'canvas' })
+await canvas.redraw({ backend: 'svg' })
 console.log(canvas.document.serialize(), canvas.mermaid())
 const png = await canvas.png()
 console.log(png.type, canvas.svg().length)
@@ -211,6 +211,8 @@ console.log(GraphValidator.validate(draft).issues[0])
 ```ts
 GraphRenderer.svg(input: unknown, geometry?: Geometry, viewport?: Viewport): string
 GraphRenderer.canvas(canvas: HTMLCanvasElement, input: unknown,
+  geometry?: Geometry, viewport?: Viewport): Promise<void>
+GraphRenderer.leafer(canvas: HTMLCanvasElement, input: unknown,
   geometry?: Geometry, viewport?: Viewport): Promise<void>
 type Viewport = { zoom?: number; x?: number; y?: number }
 ```

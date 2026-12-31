@@ -7,6 +7,7 @@ let notice =
 for (const [path, pkg] of Object.entries(lock)) {
   if (!path) continue;
   const name = path.split("node_modules/").pop();
+  const leafer = /^(leafer-ui$|@leafer(?:-ui|-in)?\/)/.test(name);
   if (
     name === "khroma" &&
     pkg.version === "2.1.0" &&
@@ -23,7 +24,7 @@ for (const [path, pkg] of Object.entries(lock)) {
   }[pkg.license];
   if (!review || (!pkg.dev && !["MIT", "BSD-3-Clause"].includes(pkg.license)))
     throw Error("Review " + path);
-  const usage = Object.hasOwn(lock[""].dependencies, name)
+  const usage = leafer ? "optional renderer" : Object.hasOwn(lock[""].dependencies, name)
     ? "direct runtime"
     : Object.hasOwn(lock[""].devDependencies, name)
       ? "direct tool"
@@ -36,10 +37,13 @@ for (const [path, pkg] of Object.entries(lock)) {
       pkg.version,
       pkg.license,
       usage,
-      pkg.dev ? "excluded" : "external npm dependency / site bundle",
+      leafer ? "optional peer / site bundle" : pkg.dev ? "excluded" : "external npm dependency / site bundle",
       review,
     ].join(",") + "\n";
-  if (!pkg.dev) {
+  if (leafer && name !== "leafer-ui" &&
+      read(path + "/LICENSE").trim() !== read("node_modules/leafer-ui/LICENSE").trim())
+    throw Error("Review separate license for " + path);
+  if (!pkg.dev || name === "leafer-ui") {
     const file = readdirSync(path).find((n) =>
       /^license(\.md|\.txt)?$/i.test(n),
     );

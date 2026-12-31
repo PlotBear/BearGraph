@@ -100,10 +100,49 @@ test("services keeps the grouped orthogonal diagram", () => {
     graph.components.find(
       (node: { data: { label: string } }) => node.data.label === label,
     ).bounds;
-  expect(box("Services").x).toBeLessThan(box("Client").x);
-  expect(box("Storage").y).toBeGreaterThan(box("Client").y);
+  expect(box("Client").x + box("Client").width).toBeLessThan(box("Services").x);
+  expect(box("Services").x + box("Services").width).toBeLessThan(box("Storage").x);
+  const branches = graph.connections.filter((e: sdk.Edge) =>
+    e.source.componentId === "flow-node-API-6"
+  ).map((e: sdk.Edge) => graph.geometry.paths[e.id].points);
+  expect(branches).toHaveLength(2);
+  expect(branches[0].slice(0, 2)).toEqual(branches[1].slice(0, 2));
+  expect(branches[0].at(-1)).not.toEqual(branches[1].at(-1));
   const svg = GraphRenderer.svg(graph);
   expect(svg).toContain("token");
   expect(svg).toContain('stroke-dasharray="4px, 4px"');
   expect(svg).toContain('font-weight="600"');
+});
+
+test("nine gallery scenes include complete orthogonal paths and retain Mermaid output", () => {
+  const fixtures = JSON.parse(readFileSync("tests/fixtures/mermaid-output.json", "utf8"));
+  const files = [
+    "editor-workflow", "order-flow", "er-model", "er-complex-order",
+    "usecase-official", "class-official", "state-official", "c4-official", "requirement-official",
+  ];
+  for (const id of files) {
+    const graph: sdk.Graph = JSON.parse(readFileSync("examples/gallery/" + id + ".json", "utf8"));
+    const paths = graph.geometry!.paths!;
+    expect(graph.geometry!.scene!.revision).toBe(sdk.sceneRevision(graph));
+    expect(Object.keys(paths).sort()).toEqual(graph.connections.map(e => e.id).sort());
+    for (const { points } of Object.values(paths)) {
+      expect(points.length).toBeGreaterThanOrEqual(2);
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        expect((a.x === b.x) !== (a.y === b.y), id).toBe(true);
+      }
+    }
+    expect(sdk.MermaidExporter.export(graph)).toBe(fixtures[id + ".json"]);
+  }
+});
+
+test("use case contacts stay on existing role ports and inside their bounds", () => {
+  const graph = JSON.parse(readFileSync("examples/gallery/usecase-official.json", "utf8"));
+  const hint = graph.connections[0].data.canvasPortGeometry.source;
+  expect(sdk.GraphValidator.validate(graph).valid).toBe(true);
+  hint.contact.u = 2;
+  expect(sdk.GraphValidator.validate(graph).valid).toBe(false);
+  hint.contact.u = 0.5;
+  hint.portId = "wrong-role";
+  expect(sdk.GraphValidator.validate(graph).valid).toBe(false);
 });

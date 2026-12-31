@@ -55,6 +55,23 @@ nav a:hover,
 .link {
   color: #087759;
 }
+.plotbear {
+  color: var(--green);
+  background: #dcf9c7;
+  border-radius: 4px;
+  padding: 0 0.2em;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.plotbear:hover,
+.plotbear:focus-visible {
+  background: #b6f887;
+}
+.plotbear:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
 section {
   padding: 64px 0;
   border-bottom: 1px solid var(--line);
@@ -186,6 +203,8 @@ article {
   border-color: transparent;
   background: transparent;
 }
+.tools [role="tablist"] { display: flex; gap: 2px; }
+button[aria-selected="true"],
 button[aria-pressed="true"],
 .tools button:hover {
   background: #deefe4;
@@ -221,6 +240,8 @@ button[aria-pressed="true"],
   flex: 1;
   min-height: 340px;
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: grab;
   overflow-wrap: anywhere;
 }
@@ -487,6 +508,61 @@ footer {
   }
 }
 
+.bench-heading,
+#performance figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#performance h2 {
+  margin-top: 8px;
+}
+#performance figure {
+  margin: 24px 0 0;
+  background: #112a27;
+  color: #e5f6ee;
+  border-radius: 14px;
+  overflow: hidden;
+}
+#landscape {
+  aspect-ratio: 160 / 72;
+  background: #132e40;
+}
+#landscape canvas {
+  display: block;
+  width: 100%;
+}
+#performance figcaption {
+  padding: 14px 20px;
+  font: 14px/1.5 Consolas, monospace;
+}
+#timing {
+  color: #b6f887;
+}
+#performance p {
+  max-width: 85ch;
+  margin-bottom: 0;
+}
+#performance .slogan {
+  font-size: clamp(18px, 1.7vw, 22px);
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--green);
+  text-wrap: balance;
+}
+#performance .slogan + p {
+  margin-top: 6px;
+}
+#run-benchmark {
+  background: var(--green);
+  color: white;
+}
+#run-benchmark:hover {
+  background: #087759;
+}
 .wide .code {
   display: none;
 }

@@ -1,9 +1,105 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+test("published page identifies the protocol, repository and stable icon", async ({ page }) => {
+  const manifest = JSON.parse(await readFile("package.json", "utf8"));
+  await page.goto("/");
+  await expect(page).toHaveTitle(/BearGraph.*Diagram Protocol.*TypeScript/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Canvas, SVG or LeaferJS/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", manifest.homepage);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const sdk = data["@graph"].find((item: { "@type": string }) => item["@type"] === "SoftwareSourceCode");
+  expect(sdk.url).toBe(manifest.homepage);
+  const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+  expect(new URL(icon!, manifest.homepage).href).toBe(sdk.image);
+  expect((await page.request.get(new URL(icon!, page.url()).href)).ok()).toBe(true);
+});
+
+test("wheel zoom follows the pointer only inside the stage", async ({ page }) => {
+  await page.setViewportSize({ width: 1680, height: 920 });
+  await page.goto("/");
+  const stage = page.locator("#stage");
+  for (const id of ["svg", "canvas", "leafer"]) {
+    await page.click("#" + id);
+    const surface = stage.locator(id === "svg" ? "svg" : 'canvas[data-renderer="' + id + '"]');
+    await surface.waitFor();
+    await stage.evaluate(e => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = (await stage.boundingBox())!;
+    const scroll = await page.evaluate(() => scrollY);
+    await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
+    await page.mouse.wheel(0, -120);
+    await expect(page.locator("#scale")).toHaveText("120%");
+    const anchor = await surface.evaluate(e => {
+      const matrix = new DOMMatrix(getComputedStyle(e).transform);
+      return matrix.e + (matrix.a - 1) * e.parentElement!.clientWidth / 4;
+    });
+    expect(Math.abs(anchor)).toBeLessThan(1);
+    await page.mouse.wheel(0, 120);
+    await expect(page.locator("#scale")).toHaveText("100%");
+    expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  }
+  const top = await page.evaluate(() => scrollY);
+  await page.mouse.move(10, 400);
+  await page.mouse.wheel(0, 150);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top);
+});
+test("dragging across SVG labels and outside the stage never selects text", async ({ page }) => {
+  await page.setViewportSize({ width: 1680, height: 920 });
+  await page.goto("/");
+  await page.click("#svg");
+  await page.click("#in");
+  const stage = page.locator("#stage");
+  await stage.evaluate(e => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  const label = stage.locator("svg text").filter({ hasText: "Research" }).first();
+  const start = (await label.boundingBox())!;
+  const code = (await page.locator("#source").boundingBox())!;
+  const selection = () => page.evaluate(() => window.getSelection()?.toString());
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(code.x + code.width / 2, code.y + 50, { steps: 12 });
+  expect(await selection()).toBe("");
+  expect((await label.boundingBox())!.x).toBeLessThan(start.x);
+  await page.mouse.up();
+  expect(await selection()).toBe("");
+  await page.mouse.move(code.x + 25, code.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(code.x + 180, code.y + 100, { steps: 5 });
+  await page.mouse.up();
+  expect(await selection()).toContain("format");
+});
+test("mindmap pan uses the full preview and preserves upper branches", async ({ page }) => {
+  await page.setViewportSize({ width: 1680, height: 900 });
+  await page.goto("/");
+  await page.click("#canvas");
+  const stage = page.locator("#stage");
+  const canvas = stage.locator("canvas");
+  await canvas.waitFor();
+  await stage.scrollIntoViewIfNeeded();
+  const pixels = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const before = await pixels();
+  const box = (await stage.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 95, { steps: 4 });
+  await page.mouse.up();
+  expect(await pixels() === before).toBe(true);
+  for (const id of ["canvas", "leafer", "svg"]) {
+    await page.click("#" + id);
+    const el = stage.locator(id === "svg" ? "svg" : 'canvas[data-renderer="' + id + '"]');
+    await el.waitFor();
+    const offset = await el.evaluate(e => new DOMMatrix(getComputedStyle(e).transform).f);
+    expect(offset).toBeCloseTo(-95, 0);
+    expect(box.height / 2 + offset).toBeGreaterThanOrEqual(box.width * 404 / 1296 / 2 - 1);
+  }
+  await page.click("#fit");
+  expect(await stage.locator("svg").evaluate(e => new DOMMatrix(getComputedStyle(e).transform).f)).toBe(0);
+});
 for (const width of [1440, 390])
   test("playground " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 920 });
     await page.goto("/");
+    await expect(page.locator('#stage canvas[data-renderer="canvas"]')).toBeVisible();
+    await expect(page.locator("#canvas")).toHaveAttribute("aria-selected", "true");
+    await page.click("#svg");
     await expect(page.locator("#stage svg")).toBeVisible();
     expect(
       await page.evaluate(() => document.body.scrollWidth),
@@ -19,6 +115,19 @@ for (const width of [1440, 390])
     await expect(page.locator(".code")).toBeHidden();
     await page.click("#expand");
     await page.selectOption("#sample", "flowchart");
+    await expect(page.locator('nav a[href="https://plotbear.com/"]')).toBeVisible();
+    await page.getByRole("tab", { name: "LeaferJS" }).click();
+    const leafer = page.locator('#stage canvas[data-renderer="leafer"]');
+    await expect(leafer).toBeVisible();
+    expect(await leafer.evaluate((c: HTMLCanvasElement) =>
+      c.getContext("2d")!.getImageData(50, 120, 1, 1).data[0])).toBe(237);
+    await page.keyboard.press("Home");
+    await expect(page.locator("#stage svg")).toBeVisible();
+    await page.click("#recipe");
+    await expect(page.locator("#source")).toContainText("GraphRenderer.svg");
+    await page.click("#leafer");
+    await expect(page.locator("#source")).toContainText("GraphRenderer.leafer(canvas, graph)");
+    await page.click("#json");
     await page.click("#in");
     await expect(page.locator("#scale")).toHaveText("125%");
     await page.click("#fit");
@@ -67,6 +176,7 @@ test("gallery, downloads and API links", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/#mindmap-official");
+  await page.click("#svg");
   const ids = await page
     .locator("optgroup option")
     .evaluateAll((nodes) => nodes.map((n) => (n as HTMLOptionElement).value));
@@ -102,6 +212,33 @@ test("gallery, downloads and API links", async ({ page }) => {
   await page.reload();
   await expect(page.locator("#api-reference-graphvalidator")).toBeInViewport();
   expect(errors).toEqual([]);
+});
+
+test("LeaferJS performance demo draws real tiles and can run again", async ({ page }) => {
+  await page.goto("/");
+  const image = page.locator("#landscape canvas");
+  await expect(image).toHaveCount(0);
+  await page.click('nav a[href="#performance"]');
+  const timing = page.locator("#timing");
+  await expect(timing).toHaveText(/^11,520 paths · [\d.]+ ms$/);
+  await expect(image).toHaveAttribute("data-renderer", "leafer");
+  await expect(image).toHaveCount(1);
+  const colors = await image.evaluate((canvas: HTMLCanvasElement) => {
+    const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    const samples = new Set<number>();
+    for (let y = 6; y < canvas.height; y += 12)
+      for (let x = 6; x < canvas.width; x += 12) {
+        const i = (y * canvas.width + x) * 4;
+        samples.add(pixels[i] * 65536 + pixels[i + 1] * 256 + pixels[i + 2]);
+      }
+    return samples.size;
+  });
+  expect(colors).toBeGreaterThan(20);
+  const first = await image.elementHandle();
+  await page.click("#run-benchmark");
+  await first!.waitForElementState("hidden");
+  await expect(image).toHaveCount(1);
+  await expect(page.locator("#stage canvas")).toHaveAttribute("data-renderer", "canvas");
 });
 
 test("documentation distinguishes direct drawing and prepared scenes", async ({

@@ -21,12 +21,13 @@ export type CanvasEvent = Readonly<{
   revision: number;
   error?: unknown;
 }>;
+export type CanvasBackend = "svg" | "canvas" | "leafer";
 export type CanvasOptions = {
   container: HTMLElement;
-  backend?: "svg" | "canvas";
+  backend?: CanvasBackend;
   onStateChange?: (event: CanvasEvent) => void;
 };
-export type DrawOptions = { backend?: "svg" | "canvas"; viewport?: Viewport };
+export type DrawOptions = { backend?: CanvasBackend; viewport?: Viewport };
 export type GeometryProvider =
   | Geometry
   | ((doc: GraphDocument, signal: AbortSignal) => Geometry | Promise<Geometry>);
@@ -46,12 +47,12 @@ export class BearGraphCanvas {
     provider?: GeometryProvider;
   };
   #element?: Element;
-  #backend: "svg" | "canvas";
+  #backend: CanvasBackend;
   #view: Viewport = {};
   #disposing?: Promise<void>;
   constructor(options: CanvasOptions) {
     this.#host = options.container;
-    this.#backend = options.backend ?? "svg";
+    this.#backend = options.backend ?? "canvas";
     if (options.onStateChange) this.subscribe(options.onStateChange);
     this.#life.trackResource({
       kind: "dom",
@@ -138,7 +139,9 @@ export class BearGraphCanvas {
             fail("INVALID_SCENE", "/", "Missing SVG");
         } else {
           const canvas = owner.createElement("canvas");
-          await GraphRenderer.canvas(canvas, graph, geometry, viewport);
+          if (backend === "leafer") {
+            await GraphRenderer.leafer(canvas, graph, geometry, viewport);
+          } else await GraphRenderer.canvas(canvas, graph, geometry, viewport);
           element = canvas;
         }
         return { doc, provider: fixed, geometry, element };

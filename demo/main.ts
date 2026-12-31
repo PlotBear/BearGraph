@@ -60,7 +60,7 @@ const names: Record<string, string> = {
   zenuml: "ZenUML",
 };
 const group = document.createElement("optgroup");
-group.label = "English BearGraph documents";
+group.label = "BearGraph examples";
 const titles: Record<string, string> = {};
 for (const [file, raw] of Object.entries(
   import.meta.glob<string>("../examples/gallery/*.json", {
@@ -80,7 +80,7 @@ for (const [file, raw] of Object.entries(
 select.prepend(group);
 let generation = 0;
 let graph: Graph,
-  mode: "svg" | "canvas" = "svg",
+  mode: "svg" | "canvas" | "leafer" = "canvas",
   tab = "json",
   view = { zoom: 1, x: 0, y: 0 };
 function pressed(id: string, active: boolean) {
@@ -89,15 +89,17 @@ function pressed(id: string, active: boolean) {
 function source() {
   for (const id of ["json", "recipe", "output"]) pressed(id, id === tab);
   const sample = gallery[select.value];
-  $("recipe").hidden = !sample;
+  const basic = select.value === "flowchart" || select.value === "er";
+  $("recipe").hidden = !sample && !basic;
   $("output").hidden = !sample;
   const recipe = [
-    "// Run from the built repository root with Node 22",
+    mode === "svg" ? "// Run from the built repository root with Node 22"
+      : "// Run in a browser with a module bundler" + (mode === "leafer" ? " and leafer-ui installed" : ""),
     "import { GraphDocument, GraphRenderer } from '@plotbear-labs/beargraph'",
-    "import example from './examples/gallery/" +
-      select.value +
+    "import example from './examples/" +
+      (basic ? select.value + "/graph" : "gallery/" + select.value) +
       ".json' with { type: 'json' }",
-    "import { writeFileSync } from 'node:fs'",
+    ...(mode === "svg" ? ["import { writeFileSync } from 'node:fs'"] : []),
     "",
     "let doc = new GraphDocument(example)",
     ...(graph.metadata.diagramTheme
@@ -112,8 +114,14 @@ function source() {
         ]
       : []),
     "const graph = doc.toJSON()",
-    "const svg = GraphRenderer.svg(graph)",
-    "writeFileSync('diagram.svg', svg)",
+    ...(mode === "svg" ? [
+      "const svg = GraphRenderer.svg(graph)",
+      "writeFileSync('diagram.svg', svg)",
+    ] : [
+      "const canvas = document.createElement('canvas')",
+      "document.body.append(canvas)",
+      "await GraphRenderer." + mode + "(canvas, graph)",
+    ]),
   ].join("\n");
   $("source").textContent =
     tab === "output"
@@ -123,9 +131,14 @@ function source() {
         : JSON.stringify(graph, null, 2);
   $("source").scrollTop = 0;
 }
+const engines = ["svg", "canvas", "leafer"] as const;
 async function draw() {
   const token = ++generation;
-  for (const id of ["svg", "canvas"]) pressed(id, id === mode);
+  for (const id of engines) {
+    $(id).setAttribute("aria-selected", String(id === mode));
+    $(id).tabIndex = id === mode ? 0 : -1;
+  }
+  stage.setAttribute("aria-labelledby", mode);
   $("scale").textContent = Math.round(view.zoom * 100) + "%";
 
   $("note").textContent = "";
@@ -135,9 +148,9 @@ async function draw() {
   try {
     const result = await surface.load(graph, undefined, {
       backend: mode,
-      viewport: view,
     });
     if (result !== "applied" || token !== generation) return;
+    positionSurface();
     enable("saveSVG", true);
     enable("savePNG", true);
     const original = gallery[select.value];
@@ -145,7 +158,7 @@ async function draw() {
     if (original) {
       enable("saveMMD", true);
       $("note").textContent = graph.geometry?.scene
-        ? "Embedded vector scene · Mermaid is export only."
+        ? mode === "leafer" ? "Embedded vector scene · SVG compatibility rendering." : "Embedded vector scene · Mermaid is export only."
         : "BearGraph v1 · object styles and supplied paths.";
       return;
     }
@@ -163,7 +176,7 @@ async function draw() {
 }
 function fit() {
   view = { zoom: 1, x: 0, y: 0 };
-  draw();
+  positionSurface();
 }
 function load() {
   const input = samples[select.value];
@@ -180,6 +193,7 @@ function load() {
   tab = "json";
   source();
   fit();
+  draw();
 }
 function route() {
   const id = location.hash.slice(1);
@@ -193,11 +207,21 @@ select.onchange = () => {
   history.replaceState(null, "", "#" + select.value);
   load();
 };
-for (const id of ["svg", "canvas"])
+for (const [index, id] of engines.entries()) {
+  $(id).onkeydown = (event) => {
+    const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: engines.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const tab = $(engines[(next + engines.length) % engines.length]);
+    tab.focus();
+    tab.click();
+  };
   $(id).onclick = () => {
-    mode = id as "canvas" | "svg";
+    mode = id;
+    if (tab === "recipe") source();
     draw();
   };
+}
 for (const id of ["json", "recipe", "output"])
   $(id).onclick = () => {
     tab = id;
@@ -217,32 +241,62 @@ function frame() {
   const b = graph.geometry?.scene?.viewBox;
   return b ? { width: b[2], height: b[3] } : graph.page;
 }
-function zoom(factor: number) {
+// Move the entire rendered page. Applying pan inside the document would clip
+// wide diagrams at the page edge even when the stage still has empty space.
+function positionSurface() {
+  $("scale").textContent = Math.round(view.zoom * 100) + "%";
+  const element = stage.querySelector<SVGSVGElement | HTMLCanvasElement>("svg,canvas");
+  if (!element) return;
+  const { width, height } = frame();
+  const fitScale = Math.min(element.clientWidth / width, element.clientHeight / height);
+  if (!fitScale) return;
+  const bound = (offset: number, stageSize: number, pageSize: number) => {
+    const limit = Math.abs(stageSize - pageSize * fitScale * view.zoom) / 2;
+    return Math.max(-limit, Math.min(limit, offset));
+  };
+  view.x = bound(view.x, stage.clientWidth, width);
+  view.y = bound(view.y, stage.clientHeight, height);
+  element.style.transformOrigin = "center";
+  element.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`;
+}
+new ResizeObserver(positionSurface).observe(stage);
+function zoom(factor: number, anchorX = 0, anchorY = 0) {
   const z = Math.max(0.25, Math.min(16, view.zoom * factor)),
     ratio = z / view.zoom;
   view = {
     zoom: z,
-    x: (frame().width / 2) * (1 - ratio) + view.x * ratio,
-    y: (frame().height / 2) * (1 - ratio) + view.y * ratio,
+    x: anchorX + (view.x - anchorX) * ratio,
+    y: anchorY + (view.y - anchorY) * ratio,
   };
-  draw();
+  positionSurface();
 }
 $("in").onclick = () => zoom(1.25);
 $("out").onclick = () => zoom(0.8);
+stage.addEventListener("wheel", (event) => {
+  if (!event.deltaY || !stage.firstElementChild) return;
+  event.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+    : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? rect.height : 1;
+  const delta = Math.max(-300, Math.min(300, event.deltaY * unit));
+  zoom(Math.exp(-delta * 0.0015),
+    event.clientX - rect.left - rect.width / 2,
+    event.clientY - rect.top - rect.height / 2);
+}, { passive: false });
 let drag: { x: number; y: number } | undefined;
 stage.onpointerdown = (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  e.preventDefault();
   stage.setPointerCapture(e.pointerId);
   drag = { x: e.clientX, y: e.clientY };
 };
 stage.onlostpointercapture = () => (drag = undefined);
 stage.onpointermove = (e) => {
-  if (!drag || !stage.firstElementChild) return;
-  const rect = stage.firstElementChild.getBoundingClientRect();
-  const k = Math.max(frame().width / rect.width, frame().height / rect.height);
-  view.x += (e.clientX - drag.x) * k;
-  view.y += (e.clientY - drag.y) * k;
+  if (!drag || !stage.hasPointerCapture(e.pointerId)) return;
+  view.x += e.clientX - drag.x;
+  view.y += e.clientY - drag.y;
   drag = { x: e.clientX, y: e.clientY };
-  draw();
+  positionSurface();
 };
 async function save(ext: string) {
   try {
@@ -301,6 +355,43 @@ function search() {
 filter.oninput = search;
 search();
 $("preview").replaceChildren(thumbnail(gallery["er-complex-order"]));
+const landscape = $("landscape");
+const runButton = $("run-benchmark") as HTMLButtonElement;
+const timing = $("timing");
+const observer = new IntersectionObserver((entries) => {
+  if (entries.some((entry) => entry.isIntersecting)) void benchmark();
+});
+observer.observe(landscape);
+runButton.onclick = benchmark;
+
+async function benchmark() {
+  if (runButton.disabled) return;
+  observer.disconnect();
+  runButton.disabled = true;
+  landscape.setAttribute("aria-busy", "true");
+  timing.textContent = "Drawing…";
+  try {
+    const { alpineGlow } = await import("./alpine-glow");
+    // Give the browser a paint opportunity even when both modules are cached.
+    await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    const sample = alpineGlow();
+    const canvas = document.createElement("canvas");
+    const start = performance.now();
+    await GraphRenderer.leafer(canvas, sample, {});
+    const elapsed = performance.now() - start;
+    if (canvas.dataset.renderer !== "leafer") throw Error("Expected native LeaferJS paths");
+    landscape.replaceChildren(canvas);
+    timing.textContent = sample.components.length.toLocaleString("en-US") + " paths · " + elapsed.toFixed(1) + " ms";
+    runButton.textContent = "Run again";
+  } catch (error) {
+    console.error(error);
+    timing.textContent = "Rendering failed. Try again.";
+    runButton.textContent = "Retry";
+  } finally {
+    landscape.removeAttribute("aria-busy");
+    runButton.disabled = false;
+  }
+}
 select.value = "mindmap-official";
 load();
 route();

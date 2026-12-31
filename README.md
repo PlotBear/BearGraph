@@ -18,7 +18,7 @@ npm install @plotbear-labs/beargraph
 
 This release is an alpha. Use ESM imports.
 
-[Canvas lifecycle and properties](docs/api-reference.md) · [Schema](src/spec/schema.json) · [35 English examples](examples/gallery)
+[Canvas lifecycle and properties](docs/api-reference.md) · [Schema](src/spec/schema.json) · [35 examples](examples/gallery)
 
 ## Run the preview
 
@@ -31,7 +31,13 @@ npm test
 npm run dev
 ```
 
-Open the local Vite URL to compare SVG and Canvas, inspect geometry and download files. For a production site use `npm run site`. For browser checks install Chromium via `npx playwright install chromium` and use `npm run e2e` with CI=true, or use local Chrome by default.
+For a second local server run `npm run dev:parallel -- --port 5196`. Each parallel port uses its own Vite cache. In the preview, scroll to zoom around the pointer, drag to pan and choose Fit to reset.
+
+Open the local Vite URL to compare Canvas, SVG and LeaferJS, inspect geometry and download files. The playground and `createCanvas()` default to Canvas 2D. Set `backend: "svg"` if your application needs SVG DOM elements.
+
+Visit `#performance` for a repeatable LeaferJS rendering demo. It draws 11,520 BearGraph components as individual paths, without an embedded image or SVG scene. This measures a snapshot, not interactive frame rate.
+
+For a production site use `npm run site`. For browser checks install Chromium via `npx playwright install chromium` and use `npm run e2e` with CI=true, or use local Chrome by default.
 
 ## Verify the package
 

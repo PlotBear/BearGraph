@@ -53,6 +53,7 @@ function finite(v: unknown): v is number {
 function point(p: Point | undefined): p is Point {
   return !!p && finite(p.x) && finite(p.y);
 }
+export type PaintFrame = ReturnType<typeof scene>;
 function scene(input: unknown, geometry: Geometry = {}) {
   const g = GraphValidator.read(input),
     family = g.metadata.diagramType;
@@ -137,11 +138,20 @@ function scene(input: unknown, geometry: Geometry = {}) {
         p,
         "Rotation, assets and object styles are outside this profile",
       );
-    const shape = object
+    const shape = group && n.layout.nodeShape === "custom"
+      ? "rounded-rect"
+      : object
       ? resolveMindmapShape(object.shape ?? "rect")
       : (n.layout.nodeShape ?? "rect");
     let d: string;
     switch (shape) {
+      case "cylinder": {
+        const radius = Math.min(h / 6, w / 8);
+        const top = y + radius, bottom = y + h - radius;
+        const arc = `A${w / 2} ${radius} 0 0`;
+        d = `M${x} ${top} ${arc} 1 ${x+w} ${top} V${bottom} ${arc} 1 ${x} ${bottom} Z M${x} ${top} ${arc} 0 ${x+w} ${top}`;
+        break;
+      }
       case "cloud":
       case "bang":
       case "hexagon": {
@@ -319,7 +329,7 @@ function scene(input: unknown, geometry: Geometry = {}) {
     });
     function arrow(marker: string | undefined, a: Point, b: Point) {
       if (!marker || marker === "none") return;
-      if (marker !== "arrow") fail("UNSUPPORTED_MARKER", p, marker);
+      if (marker !== "arrow" && marker !== "classic") fail("UNSUPPORTED_MARKER", p, marker);
       const length = Math.hypot(b.x - a.x, b.y - a.y);
       if (!length) fail("MISSING_DIRECTION", p, id);
       const dx = (b.x - a.x) / length,
@@ -418,6 +428,27 @@ function view(v: Viewport) {
   return { zoom, x, y };
 }
 export class GraphRenderer {
+  static async leafer(
+    canvas: HTMLCanvasElement,
+    input: unknown,
+    geometry?: Geometry,
+    viewport: Viewport = {},
+  ) {
+    geometry ??= GraphValidator.read(input).geometry;
+    // Embedded vector scenes require SVG clip paths, gradients and text spans.
+    if (geometry?.scene) {
+      await this.canvas(canvas, input, geometry, viewport);
+      canvas.dataset.renderer = "vector";
+      return;
+    }
+    const frame = scene(input, geometry);
+    const transform = view(viewport);
+    if (frame.width > 16384 || frame.height > 16384 || frame.width * frame.height > 32000000)
+      fail("PAGE_TOO_LARGE", "/page", "Canvas limit exceeded");
+    const { paintLeafer } = await import("./leafer.js");
+    await paintLeafer(canvas, frame, transform);
+    canvas.dataset.renderer = "leafer";
+  }
   static svg(input: unknown, geometry?: Geometry, viewport: Viewport = {}) {
     geometry ??= GraphValidator.read(input).geometry;
     if (geometry?.scene)
@@ -437,6 +468,7 @@ export class GraphRenderer {
     viewport: Viewport = {},
   ) {
     geometry ??= GraphValidator.read(input).geometry;
+    canvas.dataset.renderer = "canvas";
     if (geometry?.scene) {
       const svg = this.svg(input, geometry, viewport);
       const [, , w, h] = geometry.scene.viewBox;

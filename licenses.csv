@@ -26,6 +26,54 @@ Name,Version,License,Use,Distribution,Review
 @esbuild/win32-ia32,0.28.0,MIT,tool dependency,excluded,Keep copyright and permission
 @esbuild/win32-x64,0.28.0,MIT,tool dependency,excluded,Keep copyright and permission
 @jridgewell/sourcemap-codec,1.6.0,MIT,tool dependency,excluded,Keep copyright and permission
+@leafer-in/interface,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/app,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/bounds,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/color,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/core,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/data,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/decorator,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/display,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/display-module,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/draw,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/effect,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/event,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/external,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/hit,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/interaction,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/interaction-web,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/interface,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/paint,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/partner,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/render,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/text,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer-ui/web,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/canvas,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/canvas-web,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/core,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/data,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/debug,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/decorator,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/display,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/display-module,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/event,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/file,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/helper,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/image,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/image-web,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/interface,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/layout,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/layouter,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/list,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/math,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/partner,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/path,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/platform,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/renderer,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/selector,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/task,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/watcher,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
+@leafer/web-core,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
 @oxc-project/types,0.164.0,MIT,tool dependency,excluded,Keep copyright and permission
 @playwright/test,1.66.1,Apache-2.0,direct tool,excluded,Check NOTICE and modified files
 @rolldown/binding-android-arm-eabi,1.6.0,MIT,tool dependency,excluded,Keep copyright and permission
@@ -74,6 +122,7 @@ fsevents,2.3.3,MIT,tool dependency,excluded,Keep copyright and permission
 hachure-fill,0.5.2,MIT,transitive runtime,external npm dependency / site bundle,Keep copyright and permission
 json-schema-traverse,1.0.0,MIT,transitive runtime,external npm dependency / site bundle,Keep copyright and permission
 khroma,2.1.0,MIT,direct runtime,external npm dependency / site bundle,Keep copyright and permission
+leafer-ui,2.3.4,MIT,optional renderer,optional peer / site bundle,Keep copyright and permission
 lightningcss,1.33.0,MPL-2.0,tool dependency,excluded,Review source obligations before redistribution
 lightningcss-android-arm64,1.33.0,MPL-2.0,tool dependency,excluded,Review source obligations before redistribution
 lightningcss-darwin-arm64,1.33.0,MPL-2.0,tool dependency,excluded,Review source obligations before redistribution

@@ -22,7 +22,24 @@ export const USECASE_RELATION_DATA_FIELDS = [
   "animation",
   "labelDistance",
   "labelOffset",
+  "canvasPortGeometry",
 ] as const;
+
+// Contacts describe positions on existing role ports, not new relations.
+function validContacts(value: unknown) {
+  const record = (v: unknown): v is Record<string, unknown> =>
+    !!v && typeof v === "object" && !Array.isArray(v);
+  const fraction = (v: unknown) => typeof v === "number" && v >= 0 && v <= 1;
+  return record(value) && Object.keys(value).length > 0 &&
+    Object.entries(value).every(([end, hint]) =>
+      (end === "source" || end === "target") &&
+      record(hint) && Object.keys(hint).length === 4 &&
+      typeof hint.portId === "string" && hint.portId.length > 0 &&
+      hint.magnet === hint.side && typeof hint.side === "string" &&
+      ["left", "right", "top", "bottom"].includes(hint.side) &&
+      record(hint.contact) && Object.keys(hint.contact).length === 2 &&
+      fraction(hint.contact.u) && fraction(hint.contact.v));
+}
 
 export const USECASE_AUTHOR_PAINT_FIELDS = [
   "fill",
@@ -92,6 +109,8 @@ export function usecaseRelation(data: JsonObject, note = false) {
       (typeof data.animation !== "string" ||
         !["fast", "slow"].includes(data.animation))) ||
     (data.animation !== undefined && data.animate === false) ||
+    (data.canvasPortGeometry !== undefined &&
+      (note || !validContacts(data.canvasPortGeometry))) ||
     (data.sourceId !== undefined &&
       (typeof data.sourceId !== "string" ||
         !/^[\p{L}\p{N}_-]+$/u.test(data.sourceId))) ||
@@ -228,6 +247,12 @@ export function usecaseSemanticIssues(graph: GraphJsonV1): ValidationIssue[] {
     );
     try {
       usecaseRelation(connection.data, note);
+      const contacts = connection.data.canvasPortGeometry as
+        Partial<Record<"source" | "target", { portId: string }>> | undefined;
+      for (const end of ["source", "target"] as const) {
+        if (contacts?.[end] && contacts[end].portId !== connection[end].portId)
+          add("Contact must match its role port.", `/connections/${index}/data/canvasPortGeometry/${end}`);
+      }
     } catch (error) {
       add(
         error instanceof Error ? error.message : "Invalid relation.",

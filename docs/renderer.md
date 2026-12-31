@@ -52,7 +52,11 @@ Mindmap objects require an id, type, label, order and shape. Each child referenc
 
 Set per-object paint through `style.objects[id]`. The drawing profile reads fill, stroke, strokeWidth, fillOpacity, strokeOpacity, strokeDasharray, textColor and text.fontSizePt. A child style overrides its component style. A baked scene needs replacement geometry for style edits other than palette changes.
 
-Supply full coordinates and explicit paths. A cubic path takes start, control 1, control 2 and end in that order. Direct drawing uses RGB hex, black, white, red, green, blue, transparent or none. Lines support arrow and none markers. Rotation and asset references are outside this profile.
+Supply full coordinates and explicit paths. A cubic path takes start, control 1, control 2 and end in that order. Direct drawing uses RGB hex, black, white, red, green, blue, transparent or none. Lines support arrow, classic and none markers. Rotation and asset references are outside this profile.
+
+## LeaferJS
+
+Install the optional peer with `npm install leafer-ui@^2.3.4`. Use `await GraphRenderer.leafer(canvas, graph)` or `createCanvas({ container, backend: "leafer" })`. Direct geometry uses LeaferJS paths and text. Each draw commits a snapshot and releases the scene. Embedded vector scenes use SVG compatibility rendering to preserve clips and gradients.
 
 ## Precomputed scenes
 

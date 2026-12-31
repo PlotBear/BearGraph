@@ -20,6 +20,8 @@ test("public canvas lifecycle, document commits and host renderer", async ({
       const pending = surface.load(mind, () => new Promise(() => {}));
       await Promise.resolve();
       await surface.load(mind);
+      const defaultCanvas = !!container.querySelector('canvas[data-renderer="canvas"]');
+      await surface.redraw({ backend: "svg" });
       const cancelled = await pending;
       const before = surface.svg();
       await surface.setTheme("ocean");
@@ -59,6 +61,7 @@ test("public canvas lifecycle, document commits and host renderer", async ({
       const rendered = container.innerHTML.includes("Calcium");
       await host.dispose();
       return {
+        defaultCanvas,
         cancelled,
         states,
         recolored,
@@ -75,6 +78,7 @@ test("public canvas lifecycle, document commits and host renderer", async ({
     { mind, pie, snapshot },
   );
   expect(result).toMatchObject({
+    defaultCanvas: true,
     cancelled: "cancelled",
     recolored: true,
     synced: true,
@@ -94,6 +98,7 @@ test("gallery edit and generated protocol reference", async ({ page }) => {
   await page.goto("/#mindmap-official");
   await page.selectOption("#theme", "forest");
   await page.click("#rename");
+  await page.click("#svg");
   await expect(page.locator("#stage svg")).toContainText("Apps");
   await page.click("#output");
   await expect(page.locator("#source")).toContainText("Apps");

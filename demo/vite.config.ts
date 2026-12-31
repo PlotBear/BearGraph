@@ -1,5 +1,14 @@
 import { defineConfig } from "vite";
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
+  ...(mode === "parallel" ? {
+    plugins: [{
+      name: "parallel-demo-cache",
+      config(config) {
+        const port = config.server?.port ?? 5196;
+        return { cacheDir: "../node_modules/.vite-demo-" + port, server: { port } };
+      },
+    }],
+  } : {}),
   resolve: {
     alias:
       command === "serve"
