@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-alpha.4
+
+- Expose the standalone renderer at `@plotbear-labs/beargraph/renderer` and narrow validator dependencies for browser bundles. No protocol changes.
+
 ## 0.1.0-alpha.3
 
 - Browser change: `createCanvas()` now defaults to Canvas 2D. Pass `backend: "svg"` to keep the previous DOM behavior.
