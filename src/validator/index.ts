@@ -1,9 +1,6 @@
-import {
-  createComponentDefinitionRegistry,
-  registerProductionFamilyDefinitions,
-  validateGraphJsonV1,
-  type ValidationOptions,
-} from "../core/index.js";
+import { createComponentDefinitionRegistry } from "../core/components/registry.js";
+import { registerProductionFamilyDefinitions } from "../core/components/families/index.js";
+import { validateGraphJsonV1, type ValidationOptions } from "../core/domain/graph-json-v1/validation.js";
 const registry = createComponentDefinitionRegistry();
 registerProductionFamilyDefinitions(registry);
 export function validateBearGraph(
